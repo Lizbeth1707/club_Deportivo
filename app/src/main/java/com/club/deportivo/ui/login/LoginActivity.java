@@ -118,7 +118,23 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void alIngresar(Usuario u) {
-        sesion.iniciar(u);
+        if (u.personaId != null) {
+            com.club.deportivo.data.PersonaDao personaDao = new com.club.deportivo.data.PersonaDao(this);
+            AppExecutors.ejecutar(this, () -> personaDao.obtener(u.personaId), persona -> {
+                String dni = persona != null ? persona.dni : "";
+                sesion.iniciar(u, dni);
+                continuarIngreso(u);
+            }, e -> {
+                sesion.iniciar(u, "");
+                continuarIngreso(u);
+            });
+        } else {
+            sesion.iniciar(u, "");
+            continuarIngreso(u);
+        }
+    }
+
+    private void continuarIngreso(Usuario u) {
         if (u.debeCambiarClave) {
             Intent i = new Intent(this, CambiarClaveActivity.class);
             i.putExtra(CambiarClaveActivity.EXTRA_OBLIGATORIO, true);

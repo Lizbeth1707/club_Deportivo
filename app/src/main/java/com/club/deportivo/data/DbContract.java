@@ -8,7 +8,7 @@ public final class DbContract {
 
     public static final String DB_NOMBRE = "club.db";
     /** Subir este número cuando cambie el esquema (ver DbHelper.onUpgrade). */
-    public static final int DB_VERSION = 1;
+    public static final int DB_VERSION = 2;
 
     private DbContract() { }
 
@@ -28,6 +28,7 @@ public final class DbContract {
         public static final String CORREO = "correo";
         public static final String CONSENTIMIENTO = "consentimiento_adulto";
         public static final String FECHA_REGISTRO = "fecha_registro";
+        public static final String EQUIPO_ID = "equipo_id";
 
         private PersonaT() { }
     }
@@ -63,6 +64,7 @@ public final class DbContract {
                     PersonaT.CORREO + " TEXT," +
                     PersonaT.CONSENTIMIENTO + " INTEGER NOT NULL DEFAULT 0 CHECK (" + PersonaT.CONSENTIMIENTO + " IN (0,1))," +
                     PersonaT.FECHA_REGISTRO + " TEXT NOT NULL DEFAULT (datetime('now','localtime'))," +
+                    PersonaT.EQUIPO_ID + " INTEGER," +
                     "CHECK (" + PersonaT.ES_JUGADOR + " = 1 OR " + PersonaT.ES_DELEGADO + " = 1)" +
                     ")";
     static final String SQL_CREAR_USUARIO =

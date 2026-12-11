@@ -15,6 +15,8 @@ public class SessionManager {
     private static final String K_ID = "usuario_id";
     private static final String K_EMAIL = "email";
     private static final String K_ROL = "rol";
+    private static final String K_PERSONA_ID = "persona_id";
+    private static final String K_DNI_DELEGADO = "dni_delegado";
 
     private final SharedPreferences prefs;
 
@@ -23,10 +25,16 @@ public class SessionManager {
     }
 
     public void iniciar(Usuario u) {
+        iniciar(u, "");
+    }
+
+    public void iniciar(Usuario u, String dniDelegado) {
         prefs.edit()
                 .putLong(K_ID, u.id)
                 .putString(K_EMAIL, u.email)
                 .putString(K_ROL, u.rol)
+                .putLong(K_PERSONA_ID, u.personaId == null ? 0 : u.personaId)
+                .putString(K_DNI_DELEGADO, dniDelegado == null ? "" : dniDelegado)
                 .apply();
     }
 
@@ -40,6 +48,14 @@ public class SessionManager {
 
     public long getUsuarioId() {
         return prefs.getLong(K_ID, 0);
+    }
+
+    public long getPersonaId() {
+        return prefs.getLong(K_PERSONA_ID, 0);
+    }
+
+    public String getDniDelegado() {
+        return prefs.getString(K_DNI_DELEGADO, "");
     }
 
     public String getEmail() {

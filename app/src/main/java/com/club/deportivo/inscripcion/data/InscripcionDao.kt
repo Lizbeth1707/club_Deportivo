@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface InscripcionDao {
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertarCampeonato(campeonato: CampeonatoEntity): Long
 
@@ -79,6 +78,26 @@ interface InscripcionDao {
         INNER JOIN delegado d ON e.dniDelegado = d.dni
     """)
     fun obtenerEquiposInscritosConDetalles(): Flow<List<EquipoInscritoInfo>>
+
+    @Query("""
+        SELECT e.*, c.idCampeonato as idCampeonato, c.denominacion as denominacionCampeonato, d.nombres as nombresDelegado
+        FROM equipo e
+        INNER JOIN inscripcion_equipo ie ON e.idEquipo = ie.idEquipo
+        INNER JOIN campeonato c ON ie.idCampeonato = c.idCampeonato
+        INNER JOIN delegado d ON e.dniDelegado = d.dni
+        WHERE e.dniDelegado = :dniDelegado
+    """)
+    fun obtenerEquiposInscritosPorDelegado(dniDelegado: String): Flow<List<EquipoInscritoInfo>>
+
+    @Query("""
+        SELECT e.*, c.idCampeonato as idCampeonato, c.denominacion as denominacionCampeonato, d.nombres as nombresDelegado
+        FROM equipo e
+        INNER JOIN inscripcion_equipo ie ON e.idEquipo = ie.idEquipo
+        INNER JOIN campeonato c ON ie.idCampeonato = c.idCampeonato
+        INNER JOIN delegado d ON e.dniDelegado = d.dni
+        WHERE e.dniDelegado = :dniDelegado
+    """)
+    fun obtenerEquiposInscritosPorDelegadoList(dniDelegado: String): List<EquipoInscritoInfo>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertarUsuario(usuario: UsuarioEntity): Long

@@ -98,6 +98,10 @@ class InscripcionRepository(private val dao: InscripcionDao) {
         return dao.obtenerEquiposInscritosConDetalles()
     }
 
+    fun obtenerEquiposInscritosPorDelegado(dniDelegado: String): Flow<List<EquipoInscritoInfo>> {
+        return dao.obtenerEquiposInscritosPorDelegado(dniDelegado)
+    }
+
     suspend fun actualizarEquipoYDelegado(
         equipoId: Int,
         nuevoNombreEquipo: String,

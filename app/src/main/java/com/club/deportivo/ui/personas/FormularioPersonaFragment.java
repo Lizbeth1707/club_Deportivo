@@ -36,6 +36,7 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 public class FormularioPersonaFragment extends Fragment {
 
     public static final String ARG_PERSONA_ID = "personaId";
+    public static final String ARG_EQUIPO_ID = "equipoId";
 
     private static final String TAG_FECHA = "selector_fecha";
     private static final String S_FECHA = "fecha";
@@ -204,6 +205,13 @@ public class FormularioPersonaFragment extends Fragment {
     private void guardar() {
         Persona p = leerYValidar();
         if (p == null) return;
+
+        if (p.id == 0 && getArguments() != null) {
+            long eqId = getArguments().getLong(ARG_EQUIPO_ID, 0L);
+            if (eqId > 0) {
+                p.equipoId = eqId;
+            }
+        }
 
         boolean crearAcceso = b.cbCrearAcceso.getVisibility() == View.VISIBLE && b.cbCrearAcceso.isChecked();
         String fotoAnterior = original != null ? original.foto : null;

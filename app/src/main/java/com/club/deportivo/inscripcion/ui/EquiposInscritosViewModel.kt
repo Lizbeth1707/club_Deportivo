@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class EquiposInscritosUiState(
+    val esAdmin: Boolean = true,
     val campeonatos: List<CampeonatoEntity> = emptyList(),
     val campeonatoFiltro: CampeonatoEntity? = null, // null = Todos
     val searchQuery: String = "",
@@ -33,15 +34,18 @@ class EquiposInscritosViewModel(private val repository: InscripcionRepository) :
     private val _uiState = MutableStateFlow(EquiposInscritosUiState())
     val uiState: StateFlow<EquiposInscritosUiState> = _uiState.asStateFlow()
 
-    init {
-        observarDatos()
-    }
-
-    private fun observarDatos() {
+    fun cargarConfiguracion(esAdmin: Boolean, dniDelegado: String) {
+        _uiState.update { it.copy(esAdmin = esAdmin) }
         viewModelScope.launch {
+            val equiposFlow = if (esAdmin || dniDelegado.isBlank()) {
+                repository.obtenerEquiposInscritosConDetalles()
+            } else {
+                repository.obtenerEquiposInscritosPorDelegado(dniDelegado)
+            }
+
             combine(
                 repository.campeonatos,
-                repository.obtenerEquiposInscritosConDetalles(),
+                equiposFlow,
                 _uiState
             ) { campeonatos, equiposInscritos, state ->
                 val filtrados = equiposInscritos.filter { info ->

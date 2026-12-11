@@ -46,6 +46,16 @@ public class DbHelper extends SQLiteOpenHelper {
     }
 
     @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        try {
+            db.execSQL("ALTER TABLE persona ADD COLUMN equipo_id INTEGER");
+        } catch (Exception ignored) {
+            // La columna ya existe
+        }
+    }
+
+    @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(DbContract.SQL_CREAR_PERSONA);
         db.execSQL(DbContract.SQL_CREAR_USUARIO);

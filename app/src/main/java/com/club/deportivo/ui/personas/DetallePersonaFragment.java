@@ -142,6 +142,36 @@ public class DetallePersonaFragment extends Fragment {
             b.btnCrearAcceso.setVisibility(sesion.esAdmin() && p.activo ? View.VISIBLE : View.GONE);
         }
 
+        // Equipos a cargo
+        if (p.esDelegado) {
+            b.groupEquiposCargo.setVisibility(View.VISIBLE);
+            b.containerEquipos.removeAllViews();
+            b.containerEquipos.addView(b.tvSinEquipos);
+
+            com.club.deportivo.inscripcion.data.InscripcionDao inscripcionDao =
+                    com.club.deportivo.inscripcion.data.InscripcionDatabase.getDatabase(requireContext()).inscripcionDao();
+
+            AppExecutors.ejecutar(this, () -> inscripcionDao.obtenerEquiposInscritosPorDelegadoList(p.dni), equipos -> {
+                if (b == null) return;
+                if (equipos == null || equipos.isEmpty()) {
+                    b.tvSinEquipos.setVisibility(View.VISIBLE);
+                } else {
+                    b.tvSinEquipos.setVisibility(View.GONE);
+                    b.containerEquipos.removeAllViews();
+
+                    for (com.club.deportivo.inscripcion.model.EquipoInscritoInfo eq : equipos) {
+                        android.widget.TextView tv = new android.widget.TextView(requireContext());
+                        tv.setText("⚽ " + eq.getEquipo().getNombre() + " (" + eq.getDenominacionCampeonato() + ") - Estado: " + eq.getEquipo().getEstado());
+                        tv.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+                        tv.setPadding(0, 8, 0, 8);
+                        b.containerEquipos.addView(tv);
+                    }
+                }
+            }, null);
+        } else {
+            b.groupEquiposCargo.setVisibility(View.GONE);
+        }
+
         // Menú según permisos
         MenuItem editar = b.toolbar.getMenu().findItem(R.id.action_editar);
         MenuItem desactivar = b.toolbar.getMenu().findItem(R.id.action_desactivar);

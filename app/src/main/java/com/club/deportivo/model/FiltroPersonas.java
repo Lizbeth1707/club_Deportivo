@@ -15,4 +15,5 @@ public class FiltroPersonas {
     public boolean inactivos = false;
     /** null = todas las posiciones. */
     public Posicion posicion;
+    public long equipoId = 0L;
 }

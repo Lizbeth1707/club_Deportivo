@@ -36,6 +36,7 @@ abstract class InscripcionDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: InscripcionDatabase? = null
 
+        @JvmStatic
         fun getDatabase(context: Context): InscripcionDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(

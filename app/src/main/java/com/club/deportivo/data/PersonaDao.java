@@ -61,6 +61,10 @@ public class PersonaDao {
             where.append(" AND p.posicion = ?");
             args.add(f.posicion.name());
         }
+        if (f.equipoId > 0) {
+            where.append(" AND p.equipo_id = ?");
+            args.add(String.valueOf(f.equipoId));
+        }
         String sql = SELECT_BASE + where + ORDEN;
         return leerLista(helper.getReadableDatabase().rawQuery(sql, args.toArray(new String[0])));
     }
@@ -175,6 +179,11 @@ public class PersonaDao {
         v.put(PersonaT.CORREO, p.esDelegado ? p.correo : null);
         v.put(PersonaT.FOTO, p.foto);
         v.put(PersonaT.CONSENTIMIENTO, p.consentimientoAdulto ? 1 : 0);
+        if (p.equipoId == null || p.equipoId <= 0) {
+            v.putNull(PersonaT.EQUIPO_ID);
+        } else {
+            v.put(PersonaT.EQUIPO_ID, p.equipoId);
+        }
         return v;
     }
 
@@ -196,6 +205,7 @@ public class PersonaDao {
             int iCons = c.getColumnIndexOrThrow(PersonaT.CONSENTIMIENTO);
             int iReg = c.getColumnIndexOrThrow(PersonaT.FECHA_REGISTRO);
             int iAcceso = c.getColumnIndexOrThrow("tiene_acceso");
+            int iEq = c.getColumnIndex(PersonaT.EQUIPO_ID);
 
             while (c.moveToNext()) {
                 Persona p = new Persona();
@@ -214,6 +224,7 @@ public class PersonaDao {
                 p.consentimientoAdulto = c.getInt(iCons) == 1;
                 p.fechaRegistro = c.getString(iReg);
                 p.tieneAcceso = c.getInt(iAcceso) == 1;
+                p.equipoId = (iEq != -1 && !c.isNull(iEq)) ? c.getLong(iEq) : null;
                 lista.add(p);
             }
         } finally {

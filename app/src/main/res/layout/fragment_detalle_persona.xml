@@ -69,6 +69,15 @@
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout android:id="@+id/groupEquiposCargo" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Club.Seccion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="EQUIPOS A CARGO"/>
+                <com.google.android.material.card.MaterialCardView style="@style/Club.Card" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:id="@+id/containerEquipos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12.dp">
+                        <TextView android:id="@+id/tvSinEquipos" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="No tiene equipos inscritos aún" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?android:attr/textColorSecondary"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

@@ -22,6 +22,7 @@ public class Persona {
     public String correo;
     public boolean consentimientoAdulto;
     public String fechaRegistro;
+    public Long equipoId;
 
     /** Dato calculado con LEFT JOIN: la persona tiene un usuario vinculado. */
     public boolean tieneAcceso;

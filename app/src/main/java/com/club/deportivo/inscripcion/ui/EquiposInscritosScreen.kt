@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,7 +29,8 @@ import com.club.deportivo.inscripcion.model.EstadoEquipo
 @Composable
 fun EquiposInscritosScreen(
     viewModel: EquiposInscritosViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onVerJugadores: (Int, String) -> Unit = { _, _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -37,7 +39,7 @@ fun EquiposInscritosScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Gestión de Equipos Inscritos") }
+                title = { Text(if (uiState.esAdmin) "Gestión de Equipos Inscritos" else "Mis Equipos Inscritos") }
             )
         }
     ) { paddingValues ->
@@ -129,35 +131,51 @@ fun EquiposInscritosScreen(
                         Card(
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                AsyncImage(
-                                    model = info.equipo.logotipoUrl.ifEmpty { "https://default.logo.url" },
-                                    contentDescription = "Logotipo",
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(CircleShape),
-                                    contentScale = ContentScale.Crop,
-                                    placeholder = painterResource(id = R.drawable.ic_escudo),
-                                    error = painterResource(id = R.drawable.ic_escudo)
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(text = info.equipo.nombre, style = MaterialTheme.typography.titleMedium)
-                                    Text(text = "Delegado: ${info.nombresDelegado} (${info.equipo.dniDelegado})", style = MaterialTheme.typography.bodySmall)
-                                    Text(text = "Estado: ${info.equipo.estado} | Torneo: ${info.denominacionCampeonato}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    AsyncImage(
+                                        model = info.equipo.logotipoUrl.ifEmpty { "https://default.logo.url" },
+                                        contentDescription = "Logotipo",
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop,
+                                        placeholder = painterResource(id = R.drawable.ic_escudo),
+                                        error = painterResource(id = R.drawable.ic_escudo)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(text = info.equipo.nombre, style = MaterialTheme.typography.titleMedium)
+                                        Text(text = "Delegado: ${info.nombresDelegado} (${info.equipo.dniDelegado})", style = MaterialTheme.typography.bodySmall)
+                                        Text(text = "Estado: ${info.equipo.estado} | Torneo: ${info.denominacionCampeonato}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    if (uiState.esAdmin) {
+                                        Row {
+                                            IconButton(onClick = { viewModel.iniciarEdicion(info) }) {
+                                                Icon(Icons.Default.Edit, contentDescription = "Editar Equipo", tint = MaterialTheme.colorScheme.secondary)
+                                            }
+                                            IconButton(onClick = { viewModel.solicitarEliminacion(info) }) {
+                                                Icon(Icons.Default.Delete, contentDescription = "Eliminar Inscripción", tint = MaterialTheme.colorScheme.error)
+                                            }
+                                        }
+                                    }
                                 }
-                                Row {
-                                    IconButton(onClick = { viewModel.iniciarEdicion(info) }) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Editar Equipo", tint = MaterialTheme.colorScheme.secondary)
-                                    }
-                                    IconButton(onClick = { viewModel.solicitarEliminacion(info) }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Eliminar Inscripción", tint = MaterialTheme.colorScheme.error)
-                                    }
+
+                                OutlinedButton(
+                                    onClick = { onVerJugadores(info.equipo.idEquipo, info.equipo.nombre) },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.Default.AccountBox, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Ver / Añadir Jugadores")
                                 }
                             }
                         }
@@ -167,7 +185,7 @@ fun EquiposInscritosScreen(
         }
 
         // Edit Dialog
-        if (uiState.equipoEditando != null) {
+        if (uiState.equipoEditando != null && uiState.esAdmin) {
             EditarEquipoDialog(
                 equipoInfo = uiState.equipoEditando!!,
                 nombreDelegadoInicial = uiState.nombreDelegadoEditando,
@@ -180,7 +198,8 @@ fun EquiposInscritosScreen(
         }
 
         // Delete Confirmation Dialog
-        uiState.equipoAEliminar?.let { info ->
+        if (uiState.equipoAEliminar != null && uiState.esAdmin) {
+            val info = uiState.equipoAEliminar!!
             AlertDialog(
                 onDismissRequest = { viewModel.cancelarEliminacion() },
                 title = { Text("Confirmar Desinscripción") },

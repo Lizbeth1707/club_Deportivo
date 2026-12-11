@@ -29,6 +29,9 @@ import com.google.android.material.tabs.TabLayout;
  */
 public class ListaPersonasFragment extends Fragment {
 
+    public static final String ARG_EQUIPO_ID = "equipoId";
+    public static final String ARG_EQUIPO_NOMBRE = "equipoNombre";
+
     private static final long ESPERA_BUSQUEDA_MS = 300;
 
     private FragmentListaPersonasBinding b;
@@ -50,6 +53,13 @@ public class ListaPersonasFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         dao = new PersonaDao(requireContext());
+
+        if (getArguments() != null) {
+            long eqId = getArguments().getLong(ARG_EQUIPO_ID, 0L);
+            if (eqId > 0) {
+                filtro.equipoId = eqId;
+            }
+        }
 
         adapter = new PersonaAdapter(p -> {
             Bundle args = new Bundle();
@@ -155,7 +165,11 @@ public class ListaPersonasFragment extends Fragment {
     }
 
     private void nuevaPersona() {
-        NavHostFragment.findNavController(this).navigate(R.id.formularioPersonaFragment);
+        Bundle args = new Bundle();
+        if (filtro.equipoId > 0) {
+            args.putLong(FormularioPersonaFragment.ARG_EQUIPO_ID, filtro.equipoId);
+        }
+        NavHostFragment.findNavController(this).navigate(R.id.formularioPersonaFragment, args);
     }
 
     @Override
